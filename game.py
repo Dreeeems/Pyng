@@ -23,7 +23,8 @@ while running:
         pygame.draw.circle(screen,"red",ball_pos,10)
         
         pygame.draw.rect(screen,"white",(player_pos.x,player_pos.y,10,120))
-        ball_pos.x -= ball_direction*dt
+        #ball_pos.x -= ball_direction*dt
+        ball_pos.y -= ball_direction*dt
         print(ball_pos.x, ball_pos.y)
         
         if ball_pos.x > 1270:
@@ -31,7 +32,11 @@ while running:
             
         if ball_pos.x < 10 :
                     ball_direction = -300
-
+        
+        if ball_pos.y <10 :
+            ball_direction = -300
+        if ball_pos.y > 710:
+            ball_direction = 300
             
         
         

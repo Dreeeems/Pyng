@@ -1,77 +1,112 @@
+
 import pygame
 
 pygame.init()
-screen = pygame.display.set_mode((1280,720))
-clock = pygame.time.Clock()
-running = True
-dt = 0 
 
-player_pos = pygame.Vector2(screen.get_width() /8, screen.get_height() / 4)
-player2_pos = pygame.Vector2(screen.get_width() -160, screen.get_height() / 4)
-ball_pos = pygame.Vector2(screen.get_width()/2,screen.get_height()/2)
-ball_direction =pygame.Vector2(300,300)
+screen = pygame.display.set_mode((1280, 720))
+clock = pygame.time.Clock()
+
+running = True
+dt = 0
+
+player_pos = pygame.Vector2(1280 / 8, 720 / 4)
+player2_pos = pygame.Vector2(1280 - 160, 720 / 4)
+
+player_score = 0
+player2_score = 0
+
+ball_pos = pygame.Vector2(1280 / 2, 720 / 2)
+ball_direction = pygame.Vector2(300, 300)
+
+ball_radius = 10
+
+police = pygame.font.Font(None, 60)
+
 
 
 
 
 while running:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
-                
-        screen.fill("purple")
-        
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
 
-        ball_pos.x -= ball_direction.x*dt
-        ball_pos.y -= ball_direction.y*dt
-        keys= pygame.key.get_pressed()
-        if keys[pygame.K_z]:
-            player_pos.y -=300*dt
-        if keys[pygame.K_s]:
-                player_pos.y +=300*dt
-        if keys[pygame.K_UP]:
-            player2_pos.y -=300*dt
-        if keys[pygame.K_DOWN]:
-                player2_pos.y +=300*dt
-        
-        if ball_pos.x > 1270:
-            ball_direction.x = 300
-            
-        if ball_pos.x < 10 :
-                    ball_direction.x = -300
-        
-        if ball_pos.y <10 :
-            ball_direction.y = -300
-        if ball_pos.y > 710:
-            ball_direction.y = 300
-            
-        if player_pos.y < 0: 
-            player_pos.y = 0
-            
-        if player_pos.y > 600:
-            player_pos.y = 600
-            
-        if ball_pos.x < player_pos.x+20  and ball_pos.x > player_pos.x and ball_pos.y< player_pos.y+120 and ball_pos.y > player_pos.y :
-                     ball_direction.x = -300
-                     
-        if player2_pos.y < 0: 
-            player2_pos.y = 0
-            
-        if player2_pos.y > 600:
-            player2_pos.y = 600
-            
-        if ball_pos.x > player2_pos.x-10  and ball_pos.x < player2_pos.x and ball_pos.y< player2_pos.y+120 and ball_pos.y > player2_pos.y :
-                     ball_direction.x = +300
-        
-        
+    screen.fill("purple")
 
-        
-        pygame.draw.circle(screen,"red",ball_pos,10)
-        pygame.draw.rect(screen,"white",(player_pos.x,player_pos.y,10,120))
-        pygame.draw.rect(screen,"white",(player2_pos.x,player2_pos.y,10,120))
-        pygame.display.flip()
-        
-        dt =  clock.tick(60) /1000
-        
-        
+    ball_pos.x += ball_direction.x * dt
+    ball_pos.y += ball_direction.y * dt
+
+    keys = pygame.key.get_pressed()
+
+    if keys[pygame.K_z]:
+        player_pos.y -= 300 * dt
+
+    if keys[pygame.K_s]:
+        player_pos.y += 300 * dt
+
+    if keys[pygame.K_UP]:
+        player2_pos.y -= 300 * dt
+
+    if keys[pygame.K_DOWN]:
+        player2_pos.y += 300 * dt
+
+    player_pos.y = max(0, min(player_pos.y, 600))
+    player2_pos.y = max(0, min(player2_pos.y, 600))
+
+    if ball_pos.y - ball_radius <= 0:
+        ball_direction.y = abs(ball_direction.y)
+        ball_pos.y = ball_radius
+
+    if ball_pos.y + ball_radius >= 720:
+        ball_direction.y = -abs(ball_direction.y)
+        ball_pos.y = 720 - ball_radius
+
+    # Score
+    if ball_pos.x > 1280 + ball_radius:
+        player_score += 1
+        ball_pos = pygame.Vector2(640, 360)
+        ball_direction = pygame.Vector2(300, 300)
+
+    if ball_pos.x < -ball_radius:
+        player2_score += 1
+        ball_pos = pygame.Vector2(640, 360)
+        ball_direction = pygame.Vector2(-300, -300)
+
+    if (ball_pos.x - ball_radius <= player_pos.x + 10
+        and ball_pos.x + ball_radius >= player_pos.x
+        and ball_pos.y + ball_radius >= player_pos.y
+        and ball_pos.y - ball_radius <= player_pos.y + 120):
+
+        if ball_direction.x < 0:
+            ball_direction.x = abs(ball_direction.x)
+            ball_pos.x = player_pos.x + 10 + ball_radius
+
+    if (ball_pos.x + ball_radius >= player2_pos.x
+        and ball_pos.x - ball_radius <= player2_pos.x + 10
+        and ball_pos.y + ball_radius >= player2_pos.y
+        and ball_pos.y - ball_radius <= player2_pos.y + 120):
+
+        if ball_direction.x > 0:
+            ball_direction.x = -abs(ball_direction.x)
+            ball_pos.x = player2_pos.x - ball_radius
+    score = police.render(f"Score : {player_score}", True, "white")
+    score2 = police.render(f"Score : {player2_score}", True, "white")
+    screen.blit(score, (50, 20))
+    screen.blit(score2, (1000, 20))
+    pygame.draw.circle(screen, "red", ball_pos, ball_radius)
+
+    pygame.draw.rect(
+        screen, "white",
+        (player_pos.x, player_pos.y, 10, 120)
+    )
+
+    pygame.draw.rect(
+        screen, "white",
+        (player2_pos.x, player2_pos.y, 10, 120)
+    )
+
+    pygame.display.flip()
+
+    dt = clock.tick(60) / 1000
+
 pygame.quit()

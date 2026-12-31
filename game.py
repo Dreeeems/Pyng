@@ -46,12 +46,13 @@ while running:
         if player_pos.y > 600:
             player_pos.y = 600
             
+        if ball_pos.x < player_pos.x+10  and ball_pos.x > player_pos.x and ball_pos.y< player_pos.y+120 and ball_pos.y > player_pos.y :
+                     ball_direction.x = -300
         
         
 
         
         pygame.draw.circle(screen,"red",ball_pos,10)
-        
         pygame.draw.rect(screen,"white",(player_pos.x,player_pos.y,10,120))
         pygame.display.flip()
         

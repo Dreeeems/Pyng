@@ -28,7 +28,7 @@ restart = pygame.Rect(540,300,200,70)
 
 bounce_sound = pygame.mixer.Sound("sounds/click.wav")
 
-victory = pygame.mixer.Sound("sounds/sd_0.wav")
+victory = pygame.mixer.Sound("sounds/victory.wav")
 
 music = pygame.mixer.music.load("sounds/game.mp3")
 pygame.mixer.music.play(-1)

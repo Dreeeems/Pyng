@@ -17,10 +17,15 @@ while running:
         
         pygame.draw.rect(screen,"white",(player_pos.x,player_pos.y,10,120))
         
+        keys= pygame.key.get_pressed()
+        if keys[pygame.K_z]:
+            player_pos.y -=300*dt
+        if keys[pygame.K_s]:
+                player_pos.y +=300*dt
         
         pygame.display.flip()
         
-        clock.tick(60)
+        dt =  clock.tick(60) /1000
         
         
 pygame.quit()
